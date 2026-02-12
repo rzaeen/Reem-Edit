@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محرر الصور الاحترافي</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #121212;
+            --bg-tertiary: #1a1a1a;
+            --bg-card: #1e1e1e;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --text-muted: #6b7280;
+            --accent-primary: #6366f1;
+            --accent-secondary: #8b5cf6;
+            --accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+            --border-color: #2a2a2a;
+            --shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            --shadow-glow: 0 0 30px rgba(99, 102, 241, 0.3);
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 40% 20%, rgba(236, 72, 153, 0.05) 0%, transparent 50%);
+            animation: bgMove 20s ease-in-out infinite;
+        }
+
+        @keyframes bgMove {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(-20px, 20px) scale(1.1); }
+        }
+
+        /* Header */
+        header {
+            padding: 3rem 2rem 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -1px;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+            font-weight: 300;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 320px 1fr 320px;
+            gap: 2rem;
+        }
+
+        /* Glass Cards */
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 1.75rem;
+            box-shadow: var(--shadow);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .panel:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: var(--shadow), var(--shadow-glow);
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text-primary);
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* Upload Area */
+        .upload-section {
+            margin-bottom: 2rem;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 20px;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            background: var(--bg-secondary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .upload-area:hover::before {
+            left: 100%;
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent-primary);
+            background: rgba(99, 102, 241, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .upload-icon {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            display: block;
+            opacity: 0.8;
+        }
+
+        .upload-text {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .upload-hint {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* Canvas Container */
+        .canvas-wrapper {
+            background: var(--bg-secondary);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .canvas-container {
+            position: relative;
+            background: #000;
+            border-radius: 16px;
+            overflow: hidden;
+            min-height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-color);
+        }
+
+        #canvas {
+            max-width: 100%;
+            max-height: 65vh;
+            display: none;
+            border-radius: 8px;
+        }
+
+        .placeholder {
+            color: var(--text-muted);
+            text-align: center;
+            padding: 3rem;
+        }
+
+        .placeholder-icon {
+            font-size: 5rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        /* Controls */
+        .control-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .control-value {
+            color: var(--accent-primary);
+            font-weight: 700;
+            font-family: monospace;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 10px;
+            background: var(--bg-tertiary);
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.5);
+            transition: all 0.3s ease;
+            border: 2px solid var(--text-primary);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.3);
+            box-shadow: 0 0 25px rgba(99, 102, 241, 0.8);
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 10px;
+            background: linear-gradient(to left, var(--accent-primary), var(--accent-secondary));
+            opacity: 0.3;
+        }
+
+        /* Filter Buttons */
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .filter-btn {
+            padding: 0.875rem;
+            border: 1px solid var(--border-color);
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .filter-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--accent-gradient);
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 0;
+        }
+
+        .filter-btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .filter-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.2);
+        }
+
+        .filter-btn.active {
+            border-color: transparent;
+            color: white;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+        }
+
+        .filter-btn.active::before {
+            opacity: 1;
+        }
+
+        /* Action Buttons */
+        .btn-group {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.875rem 1.5rem;
+            border: none;
+            border-radius: 12px;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.95rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: white;
+            box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 35px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+            color: var(--text-primary);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* Download Button - Prominent */
+        .download-section {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-download {
+            width: 100%;
+            padding: 1.25rem;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-family: inherit;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-download::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s;
+        }
+
+        .btn-download:hover::before {
+            left: 100%;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-download:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-download:disabled {
+            background: var(--bg-tertiary);
+            color: var(--text-muted);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* History */
+        .history-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 1rem;
+            padding-right: 0.5rem;
+        }
+
+        .history-item {
+            padding: 0.75rem;
+            background: var(--bg-tertiary);
+            border-radius: 10px;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .history-item:hover {
+            border-color: var(--border-color);
+            background: var(--bg-secondary);
+        }
+
+        .history-time {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            padding: 1rem 2rem;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow), var(--shadow-glow);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1000;
+            font-weight: 500;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* Loading */
+        .loading {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 1000;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 3px solid var(--bg-tertiary);
+            border-top-color: var(--accent-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .side-panel {
+                order: 2;
+            }
+            
+            .main-area {
+                order: 1;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-primary);
+        }
+
+        /* Compare Button */
+        .compare-btn {
+            position: absolute;
+            bottom: 1rem;
+            left: 1rem;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.85rem;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .compare-btn:hover {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+    
+    <header>
+        <h1>محرر الصور الاحترافي</h1>
+        <p class="subtitle">عدل صورك باحترافية مع واجهة داكنة أنيقة</p>
+    </header>
+
+    <div class="container">
+        <!-- Left Panel - Adjustments -->
+        <div class="panel side-panel">
+            <div class="panel-title">
+                <span>⚡</span>
+                <span>ضبط الإضاءة والألوان</span>
+            </div>
+
+            <div class="control-group">
+                <div class="control-label">
+                    <span>السطوع</span>
+                    <span class="control-value" id="brightnessVal">100%</span>
+                </div>
+                <input type="range" id="brightness" min="0" max="200" value="100">
+            </div>
+
+            <div class="control-group">
+                <div class="control-label">
+                    <span>التباين</span>
+                    <span class="control-value" id="contrastVal">100%</span>
+                </div>
+                <input type="range" id="contrast" min="0" max="200" value="100">
+            </div>
+
+            <div class="control-group">
+                <div class="control-label">
+                    <span>التشبع</span>
+                    <span class="control-value" id="saturateVal">100%</span>
+                </div>
+                <input type="range" id="saturate" min="0" max="200" value="100">
+            </div>
+
+            <div class="control-group">
+                <div class="control-label">
+                    <span>درجة الحرارة</span>
+                    <span class="control-value" id="sepiaVal">0%</span>
+                </div>
+                <input type="range" id="sepia" min="0" max="100" value="0">
+            </div>
+
+            <div class="control-group">
+                <div class="control-label">
+                    <span>التدرج الرمادي</span>
+                    <span class="control-value" id="grayscaleVal">0%</span>
+                </div>
+                <input type="range" id="grayscale" min="0" max="100" value="0">
+            </div>
+
+            <div class="control-group">
+                <div class="control-label">
+                    <span>عكس الألوان</span>
+                    <span class="control-value" id="invertVal">0%</span>
+                </div>
+                <input type="range" id="invert" min="0" max="100" value="0">
+            </div>
+
+            <div class="control-group">
+                <div class="control-label">
+                    <span>الشفافية</span>
+                    <span class="control-value" id="opacityVal">100%</span>
+                </div>
+                <input type="range" id="opacity" min="0" max="100" value="100">
+            </div>
+
+            <div class="control-group">
+                <div class="control-label">
+                    <span>الضبابية</span>
+                    <span class="control-value" id="blurVal">0px</span>
+                </div>
+                <input type="range" id="blur" min="0" max="20" value="0" step="0.5">
+            </div>
+
+            <div class="control-group">
+                <div class="control-label">
+                    <span>تدوير الألوان</span>
+                    <span class="control-value" id="hueVal">0°</span>
+                </div>
+                <input type="range" id="hue" min="0" max="360" value="0">
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="resetAdjustments()">
+                    <span>↺ إعادة</span>
+                </button>
+                <button class="btn btn-primary" onclick="applyChanges()">
+                    <span>✓ تطبيق</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Area -->
+        <div class="main-area">
+            <div class="upload-section">
+                <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                    <span class="upload-icon">📷</span>
+                    <div class="upload-text">اضغط هنا لرفع صورة</div>
+                    <div class="upload-hint">أو اسحب الصورة وأفلتها هنا</div>
+                </div>
+                <input type="file" id="fileInput" accept="image/*" onchange="loadImage(event)">
+            </div>
+
+            <div class="canvas-wrapper">
+                <div class="canvas-container" id="canvasContainer">
+                    <div class="placeholder" id="placeholder">
+                        <div class="placeholder-icon">🎨</div>
+                        <div>لم يتم تحميل أي صورة بعد</div>
+                        <div style="font-size: 0.9rem; margin-top: 0.5rem; opacity: 0.6;">اختر صورة للبدء في التعديل</div>
+                    </div>
+                    <canvas id="canvas"></canvas>
+                    <button class="compare-btn hidden" id="compareBtn" onclick="toggleCompare()">
+                        👁 مقارنة
+                    </button>
+                </div>
+            </div>
+
+            <div class="download-section">
+                <button class="btn-download" id="downloadBtn" onclick="downloadImage()" disabled>
+                    <span>⬇️</span>
+                    <span>تحميل الصورة المعدلة</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Right Panel - Filters -->
+        <div class="panel side-panel">
+            <div class="panel-title">
+                <span>🎭</span>
+                <span>الفلاتر الجاهزة</span>
+            </div>
+
+            <div class="filter-grid">
+                <button class="filter-btn active" onclick="applyFilter('none', this)">
+                    <span>بدون</span>
+                </button>
+                <button class="filter-btn" onclick="applyFilter('vintage', this)">
+                    <span>قديم</span>
+                </button>
+                <button class="filter-btn" onclick="applyFilter('cold', this)">
+                    <span>بارد</span>
+                </button>
+                <button class="filter-btn" onclick="applyFilter('warm', this)">
+                    <span>دافئ</span>
+                </button>
+                <button class="filter-btn" onclick="applyFilter('dramatic', this)">
+                    <span>درامي</span>
+                </button>
+                <button class="filter-btn" onclick="applyFilter('cyberpunk', this)">
+                    <span>سايبربانك</span>
+                </button>
+                <button class="filter-btn" onclick="applyFilter('blackwhite', this)">
+                    <span>أبيض وأسود</span>
+                </button>
+                <button class="filter-btn" onclick="applyFilter('sepia', this)">
+                    <span>سيبيا</span>
+                </button>
+                <button class="filter-btn" onclick="applyFilter('vivid', this)">
+                    <span>نابض بالحياة</span>
+                </button>
+                <button class="filter-btn" onclick="applyFilter('muted', this)">
+                    <span>مخفف</span>
+                </button>
+                <button class="filter-btn" onclick="applyFilter('noir', this)">
+                    <span>نوار</span>
+                </button>
+                <button class="filter-btn" onclick="applyFilter('sunset', this)">
+                    <span>غروب الشمس</span>
+                </button>
+            </div>
+
+            <div class="panel-title" style="margin-top: 2rem;">
+                <span>📜</span>
+                <span>سجل التعديلات</span>
+            </div>
+            <div class="history-list" id="historyList">
+                <div style="color: var(--text-muted); text-align: center; padding: 2rem 1rem; font-size: 0.9rem;">
+                    لا توجد تعديلات بعد
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="undoLast()">
+                    <span>↩ تراجع</span>
+                </button>
+                <button class="btn btn-secondary" onclick="clearHistory()">
+                    <span>🗑 مسح</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        let canvas = document.getElementById('canvas');
+        let ctx = canvas.getContext('2d');
+        let originalImage = null;
+        let currentFilter = 'none';
+        let history = [];
+        let isComparing = false;
+        
+        const filters = {
+            none: { brightness: 100, contrast: 100, saturate: 100, sepia: 0, grayscale: 0, invert: 0, opacity: 100, blur: 0, hue: 0 },
+            vintage: { brightness: 110, contrast: 120, saturate: 80, sepia: 50, grayscale: 0, invert: 0, opacity: 100, blur: 0, hue: 0 },
+            cold: { brightness: 110, contrast: 100, saturate: 80, sepia: 0, grayscale: 0, invert: 0, opacity: 100, blur: 0, hue: 180 },
+            warm: { brightness: 110, contrast: 100, saturate: 120, sepia: 30, grayscale: 0, invert: 0, opacity: 100, blur: 0, hue: 0 },
+            dramatic: { brightness: 90, contrast: 150, saturate: 120, sepia: 0, grayscale: 0, invert: 0, opacity: 100, blur: 0, hue: 0 },
+            cyberpunk: { brightness: 110, contrast: 130, saturate: 200, sepia: 0, grayscale: 0, invert: 0, opacity: 100, blur: 0, hue: 280 },
+            blackwhite: { brightness: 100, contrast: 120, saturate: 0, sepia: 0, grayscale: 100, invert: 0, opacity: 100, blur: 0, hue: 0 },
+            sepia: { brightness: 100, contrast: 100, saturate: 100, sepia: 100, grayscale: 0, invert: 0, opacity: 100, blur: 0, hue: 0 },
+            vivid: { brightness: 105, contrast: 110, saturate: 180, sepia: 0, grayscale: 0, invert: 0, opacity: 100, blur: 0, hue: 0 },
+            muted: { brightness: 105, contrast: 90, saturate: 50, sepia: 0, grayscale: 0, invert: 0, opacity: 100, blur: 0, hue: 0 },
+            noir: { brightness: 90, contrast: 150, saturate: 0, sepia: 0, grayscale: 100, invert: 0, opacity: 100, blur: 0, hue: 0 },
+            sunset: { brightness: 105, contrast: 110, saturate: 140, sepia: 60, grayscale: 0, invert: 0, opacity: 100, blur: 0, hue: 340 }
+        };
+
+        function loadImage(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    originalImage = img;
+                    
+                    const maxWidth = 900;
+                    const scale = Math.min(1, maxWidth / img.width);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    
+                    canvas.style.display = 'block';
+                    document.getElementById('placeholder').style.display = 'none';
+                    document.getElementById('downloadBtn').disabled = false;
+                    document.getElementById('compareBtn').classList.remove('hidden');
+                    
+                    resetAdjustments();
+                    addToHistory('تحميل صورة جديدة');
+                    showToast('✨ تم تحميل الصورة بنجاح!');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Drag and drop
+        document.querySelector('.upload-area').addEventListener('dragover', (e) => {
+            e.preventDefault();
+            e.currentTarget.style.borderColor = 'var(--accent-primary)';
+            e.currentTarget.style.background = 'rgba(99, 102, 241, 0.1)';
+        });
+
+        document.querySelector('.upload-area').addEventListener('dragleave', (e) => {
+            e.currentTarget.style.borderColor = 'var(--border-color)';
+            e.currentTarget.style.background = 'var(--bg-secondary)';
+        });
+
+        document.querySelector('.upload-area').addEventListener('drop', (e) => {
+            e.preventDefault();
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                document.getElementById('fileInput').files = files;
+                loadImage({ target: { files: files } });
+            }
+        });
+
+        const controls = ['brightness', 'contrast', 'saturate', 'sepia', 'grayscale', 'invert', 'opacity', 'blur', 'hue'];
+        
+        controls.forEach(control => {
+            const input = document.getElementById(control);
+            const valueDisplay = document.getElementById(control + 'Val');
+            
+            input.addEventListener('input', function() {
+                let suffix = '%';
+                if (control === 'blur') suffix = 'px';
+                else if (control === 'hue') suffix = '°';
+                valueDisplay.textContent = this.value + suffix;
+                applyCanvasFilters();
+            });
+        });
+
+        function applyCanvasFilters() {
+            if (!originalImage) return;
+            
+            const brightness = document.getElementById('brightness').value;
+            const contrast = document.getElementById('contrast').value;
+            const saturate = document.getElementById('saturate').value;
+            const sepia = document.getElementById('sepia').value;
+            const grayscale = document.getElementById('grayscale').value;
+            const invert = document.getElementById('invert').value;
+            const opacity = document.getElementById('opacity').value;
+            const blur = document.getElementById('blur').value;
+            const hue = document.getElementById('hue').value;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.filter = `brightness(${brightness}%) contrast(${contrast}%) saturate(${saturate}%) sepia(${sepia}%) grayscale(${grayscale}%) invert(${invert}%) opacity(${opacity}%) blur(${blur}px) hue-rotate(${hue}deg)`;
+            ctx.drawImage(originalImage, 0, 0, canvas.width, canvas.height);
+            ctx.filter = 'none';
+        }
+
+        function applyFilter(filterName, btnElement) {
+            if (!originalImage) {
+                showToast('⚠️ الرجاء تحميل صورة أولاً!');
+                return;
+            }
+
+            currentFilter = filterName;
+            const filter = filters[filterName];
+            
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+            
+            Object.keys(filter).forEach(key => {
+                const input = document.getElementById(key);
+                const valueDisplay = document.getElementById(key + 'Val');
+                if (input) {
+                    input.value = filter[key];
+                    let suffix = '%';
+                    if (key === 'blur') suffix = 'px';
+                    else if (key === 'hue') suffix = '°';
+                    valueDisplay.textContent = filter[key] + suffix;
+                }
+            });
+            
+            applyCanvasFilters();
+            addToHistory(`تطبيق فلتر: ${getFilterName(filterName)}`);
+            showToast(`🎨 تم تطبيق فلتر ${getFilterName(filterName)}`);
+        }
+
+        function getFilterName(name) {
+            const names = {
+                none: 'بدون', vintage: 'قديم', cold: 'بارد', warm: 'دافئ',
+                dramatic: 'درامي', cyberpunk: 'سايبربانك', blackwhite: 'أبيض وأسود',
+                sepia: 'سيبيا', vivid: 'نابض بالحياة', muted: 'مخفف',
+                noir: 'نوار', sunset: 'غروب الشمس'
+            };
+            return names[name] || name;
+        }
+
+        function resetAdjustments() {
+            document.getElementById('brightness').value = 100;
+            document.getElementById('contrast').value = 100;
+            document.getElementById('saturate').value = 100;
+            document.getElementById('sepia').value = 0;
+            document.getElementById('grayscale').value = 0;
+            document.getElementById('invert').value = 0;
+            document.getElementById('opacity').value = 100;
+            document.getElementById('blur').value = 0;
+            document.getElementById('hue').value = 0;
+
+            document.getElementById('brightnessVal').textContent = '100%';
+            document.getElementById('contrastVal').textContent = '100%';
+            document.getElementById('saturateVal').textContent = '100%';
+            document.getElementById('sepiaVal').textContent = '0%';
+            document.getElementById('grayscaleVal').textContent = '0%';
+            document.getElementById('invertVal').textContent = '0%';
+            document.getElementById('opacityVal').textContent = '100%';
+            document.getElementById('blurVal').textContent = '0px';
+            document.getElementById('hueVal').textContent = '0°';
+
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector('.filter-btn').classList.add('active');
+            
+            if (originalImage) {
+                ctx.filter = 'none';
+                ctx.drawImage(originalImage, 0, 0, canvas.width, canvas.height);
+            }
+            
+            currentFilter = 'none';
+        }
+
+        function applyChanges() {
+            if (!originalImage) return;
+            addToHistory('تطبيق تعديلات يدوية');
+            showToast('✅ تم تطبيق التعديلات!');
+        }
+
+        function downloadImage() {
+            if (!originalImage) return;
+            
+            const link = document.createElement('a');
+            link.download = 'edited-image-' + Date.now() + '.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            
+            addToHistory('تحميل الصورة');
+            showToast('💾 تم تحميل الصورة بنجاح!');
+        }
+
+        function toggleCompare() {
+            if (!originalImage) return;
+            
+            if (!isComparing) {
+                const currentData = canvas.toDataURL();
+                canvas.setAttribute('data-edited', currentData);
+                
+                ctx.filter = 'none';
+                ctx.drawImage(originalImage, 0, 0, canvas.width, canvas.height);
+                
+                isComparing = true;
+                document.getElementById('compareBtn').textContent = '👁 الأصلي';
+                document.getElementById('compareBtn').style.background = 'var(--accent-primary)';
+            } else {
+                const editedData = canvas.getAttribute('data-edited');
+                const img = new Image();
+                img.onload = function() {
+                    ctx.drawImage(img, 0, 0);
+                };
+                img.src = editedData;
+                
+                isComparing = false;
+                document.getElementById('compareBtn').textContent = '👁 مقارنة';
+                document.getElementById('compareBtn').style.background = 'rgba(0, 0, 0, 0.8)';
+            }
+        }
+
+        function addToHistory(action) {
+            const time = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+            history.unshift({ action, time });
+            if (history.length > 10) history.pop();
+            updateHistoryDisplay();
+        }
+
+        function updateHistoryDisplay() {
+            const container = document.getElementById('historyList');
+            if (history.length === 0) {
+                container.innerHTML = '<div style="color: var(--text-muted); text-align: center; padding: 2rem 1rem;">لا توجد تعديلات بعد</div>';
+                return;
+            }
+            
+            container.innerHTML = history.map(item => `
+                <div class="history-item">
+                    <span>${item.action}</span>
+                    <span class="history-time">${item.time}</span>
+                </div>
+            `).join('');
+        }
+
+        function undoLast() {
+            if (history.length > 1) {
+                history.shift();
+                updateHistoryDisplay();
+                if (originalImage) {
+                    ctx.filter = 'none';
+                    ctx.drawImage(originalImage, 0, 0, canvas.width, canvas.height);
+                    resetAdjustments();
+                }
+                showToast('↩️ تم التراجع عن آخر تعديل');
+            }
+        }
+
+        function clearHistory() {
+            history = [];
+            updateHistoryDisplay();
+            showToast('🗑️ تم مسح السجل');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                if (e.key === 'z') {
+                    e.preventDefault();
+                    undoLast();
+                } else if (e.key === 's') {
+                    e.preventDefault();
+                    downloadImage();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
